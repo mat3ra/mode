@@ -65,7 +65,10 @@ export class PseudopotentialMethod extends Method {
 
     updateMethodDataByApplicationAndMaterials(
         methodDataItems: PseudopotentialMetaProperty[],
-        pseudoFilter: Pick<PseudopotentialFilter, "elements" | "appName" | "exchangeCorrelation">,
+        pseudoFilter: Pick<
+            PseudopotentialFilter,
+            "elements" | "appName" | "appVersion" | "exchangeCorrelation"
+        >,
     ) {
         const typeFilter = { type: this.subtype };
         let pseudos = PseudopotentialMetaProperty.applyPseudoFilters(methodDataItems, {
@@ -80,6 +83,7 @@ export class PseudopotentialMethod extends Method {
         pseudos = PseudopotentialMetaProperty.sortByPathApplicationSpecific(
             pseudos,
             pseudoFilter.appName,
+            pseudoFilter.appVersion,
         );
         pseudos = PseudopotentialMetaProperty.filterUnique(pseudos);
 
@@ -97,6 +101,8 @@ export class PseudopotentialMethod extends Method {
             appName: pseudoFilter.appName,
             exchangeCorrelation: pseudoFilter.exchangeCorrelation,
             searchText: this.searchText,
+            // the filters reject undefined values, so the key is only set when there is a version
+            ...(pseudoFilter.appVersion ? { appVersion: pseudoFilter.appVersion } : {}),
             ...typeFilter,
         };
 
