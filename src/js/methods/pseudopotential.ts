@@ -67,8 +67,10 @@ export class PseudopotentialMethod extends Method {
         methodDataItems: PseudopotentialMetaProperty[],
         pseudoFilter: Pick<
             PseudopotentialFilter,
-            "elements" | "appName" | "appVersion" | "exchangeCorrelation"
-        >,
+            "elements" | "appName" | "exchangeCorrelation"
+        > & {
+            appVersion: string;
+        },
     ) {
         const typeFilter = { type: this.subtype };
         let pseudos = PseudopotentialMetaProperty.applyPseudoFilters(methodDataItems, {
@@ -101,8 +103,7 @@ export class PseudopotentialMethod extends Method {
             appName: pseudoFilter.appName,
             exchangeCorrelation: pseudoFilter.exchangeCorrelation,
             searchText: this.searchText,
-            // the filters reject undefined values, so the key is only set when there is a version
-            ...(pseudoFilter.appVersion ? { appVersion: pseudoFilter.appVersion } : {}),
+            appVersion: pseudoFilter.appVersion,
             ...typeFilter,
         };
 

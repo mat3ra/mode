@@ -42,6 +42,7 @@ describe("PseudopotentialMethod.updateMethodDataByApplicationAndMaterials", () =
         method.updateMethodDataByApplicationAndMaterials(methodDataItems, {
             elements: ["Si"],
             appName: "espresso",
+            appVersion: "6.3",
             exchangeCorrelation,
         });
 
@@ -60,6 +61,7 @@ describe("PseudopotentialMethod.updateMethodDataByApplicationAndMaterials", () =
         method.updateMethodDataByApplicationAndMaterials(methodDataItems, {
             elements: ["Si"],
             appName: "espresso",
+            appVersion: "6.3",
             exchangeCorrelation,
         });
 
