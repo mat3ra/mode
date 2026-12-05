@@ -9,6 +9,26 @@ export type ExchangeCorrelation = {
     functional: string;
 };
 
+export type PseudopotentialSelectionFilter = Pick<
+    PseudopotentialFilter,
+    "elements" | "appName" | "exchangeCorrelation"
+> & {
+    /**
+     * Version of the pseudopotentials the application is tied to, e.g. "5.4" for VASP 5.4.4.
+     * Undefined when the application is not tied to one.
+     */
+    pseudopotentialVersion?: string;
+};
+
+/**
+ * Keeps the pseudopotentials of the given version, e.g. only the 5.4 POTCARs for VASP 5.4.4.
+ * Pseudopotentials without a version, such as user uploads, are kept.
+ */
+function filterByPseudopotentialVersion(pseudos: PseudopotentialMetaProperty[], version?: string) {
+    if (!version) return pseudos;
+    return pseudos.filter((pseudo) => !pseudo.version || pseudo.version === version);
+}
+
 export class PseudopotentialMethod extends Method {
     get pseudo(): FileDataItem[] {
         return this.methodData.pseudo ?? [];
@@ -65,18 +85,14 @@ export class PseudopotentialMethod extends Method {
 
     updateMethodDataByApplicationAndMaterials(
         methodDataItems: PseudopotentialMetaProperty[],
-        pseudoFilter: Pick<
-            PseudopotentialFilter,
-            "elements" | "appName" | "exchangeCorrelation"
-        > & {
-            appVersion: string;
-        },
+        { pseudopotentialVersion, ...pseudoFilter }: PseudopotentialSelectionFilter,
     ) {
         const typeFilter = { type: this.subtype };
         let pseudos = PseudopotentialMetaProperty.applyPseudoFilters(methodDataItems, {
             ...pseudoFilter,
             ...typeFilter,
         });
+        pseudos = filterByPseudopotentialVersion(pseudos, pseudopotentialVersion);
 
         // sorting pseudos, this is very hacky! TODO: find better approach for default pseudos per application
         if (this.subtype === "us") {
@@ -85,7 +101,7 @@ export class PseudopotentialMethod extends Method {
         pseudos = PseudopotentialMetaProperty.sortByPathApplicationSpecific(
             pseudos,
             pseudoFilter.appName,
-            pseudoFilter.appVersion,
+            pseudopotentialVersion,
         );
         pseudos = PseudopotentialMetaProperty.filterUnique(pseudos);
 
@@ -103,15 +119,14 @@ export class PseudopotentialMethod extends Method {
             appName: pseudoFilter.appName,
             exchangeCorrelation: pseudoFilter.exchangeCorrelation,
             searchText: this.searchText,
-            appVersion: pseudoFilter.appVersion,
             ...typeFilter,
         };
 
         // try to keep previously selected pseudos
         // TODO: rework creating/updating method data items once methodData has been removed from store
-        const filteredSelected = PseudopotentialMetaProperty.applyPseudoFilters(
-            this.pseudopotentials,
-            newFilter,
+        const filteredSelected = filterByPseudopotentialVersion(
+            PseudopotentialMetaProperty.applyPseudoFilters(this.pseudopotentials, newFilter),
+            pseudopotentialVersion,
         );
 
         // set first pseudopotentials as selected per element, prioritize already selected
