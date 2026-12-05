@@ -13,12 +13,30 @@ export type PseudopotentialSelectionFilter = Pick<
     PseudopotentialFilter,
     "elements" | "appName" | "exchangeCorrelation"
 > & {
-    /**
-     * Version of the pseudopotentials the application is tied to, e.g. "5.4" for VASP 5.4.4.
-     * Undefined when the application is not tied to one.
-     */
-    pseudopotentialVersion?: string;
+    /** Version of the application, e.g. "5.4.4". Required for the applications listed below. */
+    appVersion?: string;
 };
+
+/**
+ * Applications whose pseudopotentials are released together with the application, e.g. the POTCAR
+ * sets of VASP: a version of these must only use the pseudopotentials of its own release line,
+ * otherwise results cannot be reproduced. Other applications (espresso, q3) use any version.
+ */
+const APPLICATIONS_WITH_RELEASED_PSEUDOPOTENTIALS = ["vasp"];
+
+/**
+ * Version of the pseudopotentials an application version is tied to: its release line, e.g.
+ * VASP 5.4.4 -> "5.4". Undefined when the application is not tied to one.
+ */
+function getPseudopotentialVersion(appName?: string, appVersion?: string) {
+    if (!appName || !APPLICATIONS_WITH_RELEASED_PSEUDOPOTENTIALS.includes(appName)) {
+        return undefined;
+    }
+    if (!appVersion) {
+        throw new Error(`Application version is required to find pseudopotentials: ${appName}`);
+    }
+    return appVersion.split(".").slice(0, 2).join(".");
+}
 
 /**
  * Keeps the pseudopotentials of the given version, e.g. only the 5.4 POTCARs for VASP 5.4.4.
@@ -85,8 +103,9 @@ export class PseudopotentialMethod extends Method {
 
     updateMethodDataByApplicationAndMaterials(
         methodDataItems: PseudopotentialMetaProperty[],
-        { pseudopotentialVersion, ...pseudoFilter }: PseudopotentialSelectionFilter,
+        { appVersion, ...pseudoFilter }: PseudopotentialSelectionFilter,
     ) {
+        const pseudopotentialVersion = getPseudopotentialVersion(pseudoFilter.appName, appVersion);
         const typeFilter = { type: this.subtype };
         let pseudos = PseudopotentialMetaProperty.applyPseudoFilters(methodDataItems, {
             ...pseudoFilter,

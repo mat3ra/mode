@@ -97,7 +97,7 @@ describe("PseudopotentialMethod.updateMethodDataByApplicationAndMaterials", () =
 
             method.updateMethodDataByApplicationAndMaterials(vaspMethodDataItems, {
                 ...vaspFilter,
-                pseudopotentialVersion: "5.4",
+                appVersion: "5.4.4",
             });
 
             expect(method.pseudopotentials.map((pseudo) => pseudo.path)).to.deep.equal([
@@ -110,7 +110,7 @@ describe("PseudopotentialMethod.updateMethodDataByApplicationAndMaterials", () =
 
             method.updateMethodDataByApplicationAndMaterials(vaspMethodDataItems, {
                 ...vaspFilter,
-                pseudopotentialVersion: "5.4",
+                appVersion: "5.4.4",
             });
 
             expect(method.allPseudopotentials.map((pseudo) => pseudo.path)).to.have.members([
@@ -126,7 +126,7 @@ describe("PseudopotentialMethod.updateMethodDataByApplicationAndMaterials", () =
 
             method.updateMethodDataByApplicationAndMaterials(vaspMethodDataItems, {
                 ...vaspFilter,
-                pseudopotentialVersion: "5.4",
+                appVersion: "5.4.4",
             });
 
             expect(method.pseudopotentials.map((pseudo) => pseudo.path)).to.deep.equal([
@@ -140,7 +140,7 @@ describe("PseudopotentialMethod.updateMethodDataByApplicationAndMaterials", () =
 
             method.updateMethodDataByApplicationAndMaterials(vaspMethodDataItems, {
                 ...vaspFilter,
-                pseudopotentialVersion: "5.4",
+                appVersion: "5.4.4",
             });
 
             expect(method.pseudopotentials.map((pseudo) => pseudo.path)).to.deep.equal([
@@ -148,12 +148,41 @@ describe("PseudopotentialMethod.updateMethodDataByApplicationAndMaterials", () =
             ]);
         });
 
-        it("offers every version when the application is not tied to one", () => {
+        it("uses the release line of the application version, not the full version", () => {
             const method = createMethod();
 
-            method.updateMethodDataByApplicationAndMaterials(vaspMethodDataItems, vaspFilter);
+            method.updateMethodDataByApplicationAndMaterials(vaspMethodDataItems, {
+                ...vaspFilter,
+                appVersion: "5.4.6",
+            });
 
-            expect(method.allPseudopotentials).to.have.length(vaspMethodDataItems.length);
+            expect(method.pseudopotentials.map((pseudo) => pseudo.path)).to.deep.equal([
+                matchingDefault.path,
+            ]);
+        });
+
+        it("requires the application version for VASP", () => {
+            const method = createMethod();
+
+            expect(() =>
+                method.updateMethodDataByApplicationAndMaterials(vaspMethodDataItems, vaspFilter),
+            ).to.throw("Application version is required");
+        });
+
+        it("offers every version for an application not tied to a pseudopotential release", () => {
+            const method = createMethod();
+            const espressoPseudopotentials = [olderDefault, fractional].map(
+                (pseudo) =>
+                    new PseudopotentialMetaProperty({ ...pseudo.toJSON(), apps: ["espresso"] }),
+            );
+
+            method.updateMethodDataByApplicationAndMaterials(espressoPseudopotentials, {
+                ...vaspFilter,
+                appName: "espresso",
+                appVersion: "6.3",
+            });
+
+            expect(method.allPseudopotentials).to.have.length(espressoPseudopotentials.length);
         });
     });
 });
