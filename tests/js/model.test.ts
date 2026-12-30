@@ -1,4 +1,4 @@
-import { WorkflowStandata } from "@mat3ra/standata";
+import { WorkflowStandata } from "@mat3ra/standata/dist/js/workflow";
 import { expect } from "chai";
 import { readFileSync } from "fs";
 import { resolve } from "path";
