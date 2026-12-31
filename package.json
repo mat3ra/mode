@@ -31,6 +31,10 @@
     "license": "Apache-2.0",
     "homepage": "https://github.com/mat3ra/mode",
     "dependencies": {
+        "lodash": "^4.18.1",
+        "underscore": "^1.13.8"
+    },
+    "devDependencies": {
         "@babel/cli": "7.29.7",
         "@babel/core": "^7.29.13",
         "@babel/eslint-parser": "^7.29.13",
@@ -39,27 +43,17 @@
         "@babel/preset-react": "^7.29.7",
         "@babel/register": "^7.29.13",
         "@babel/runtime-corejs3": "^7.29.15",
-        "@types/lodash": "^4.17.27",
-        "@types/node": "^20.19.43",
-        "@types/underscore": "^1.13.0",
-        "ajv": "^8.20.0",
-        "js-yaml": "^4.3.2",
-        "lodash": "^4.18.1",
-        "mixwith": "^0.1.1",
-        "ts-node": "^10.9.2",
-        "typescript": "^5.9.3",
-        "underscore": "^1.13.8",
-        "underscore.string": "^3.3.6"
-    },
-    "devDependencies": {
+        "@mat3ra/code": "https://github.com/mat3ra/code/releases/download/wip-d8415f6/code.tgz",
         "@mat3ra/eslint-config": "^2026.7.12-0",
-        "@mat3ra/code": "https://github.com/mat3ra/code/releases/download/wip-b2a82e7/code.tgz",
-        "@mat3ra/esse": "https://github.com/mat3ra/esse/releases/download/wip-dc7acf8/esse.tgz",
-        "@mat3ra/prode": "^2026.12.24-0",
-        "@mat3ra/standata": "^2026.12.24-3",
+        "@mat3ra/esse": "https://github.com/mat3ra/esse/releases/download/wip-3fa23b5/esse.tgz",
+        "@mat3ra/prode": "https://github.com/mat3ra/prode/releases/download/wip-2945e09/prode.tgz",
+        "@mat3ra/standata": "^2026.12.30-0",
         "@mat3ra/tsconfig": "2024.6.3-0",
         "@types/chai": "^4.3.20",
+        "@types/lodash": "^4.17.27",
         "@types/mocha": "^10.0.10",
+        "@types/node": "^20.19.43",
+        "@types/underscore": "^1.13.0",
         "@typescript-eslint/eslint-plugin": "^5.62.0",
         "@typescript-eslint/parser": "^5.62.0",
         "chai": "^4.5.0",
@@ -80,7 +74,9 @@
         "lint-staged": "^12.5.0",
         "mocha": "^9.2.2",
         "nyc": "^15.1.0",
-        "prettier": "^2.8.8"
+        "prettier": "^2.8.8",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.9.3"
     },
     "peerDependencies": {
         "@mat3ra/code": "*",
