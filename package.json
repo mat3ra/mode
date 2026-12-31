@@ -81,7 +81,8 @@
     "peerDependencies": {
         "@mat3ra/code": "*",
         "@mat3ra/esse": "*",
-        "@mat3ra/prode": "*"
+        "@mat3ra/prode": "*",
+        "@mat3ra/standata": "*"
     },
     "engines": {
         "node": ">20.0.0"
